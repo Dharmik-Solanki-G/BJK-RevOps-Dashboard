@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: bjk-revops-api
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && python seeds/seed.py && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bjk-revops-db
+          property: connectionString
+      - key: AC_API_URL
+        value: https://basharjkatou.api-us1.com
+      - key: AC_API_KEY
+        value: 452366b51dda2f9b50443e1be54c1cb9c240a7b7c723bcf21b26a8dda813b6c4a002bfc7
+      - key: APP_ENV
+        value: production
+
+  - type: web
+    name: bjk-revops-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://bjk-revops-api.onrender.com
+
+databases:
+  - name: bjk-revops-db
+    databaseName: bjk_revops
+    plan: starter
